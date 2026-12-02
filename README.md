@@ -30,6 +30,7 @@
 ## 檔案
 
 - `js/clay.js`：原創黏土角色與道具（SVG 程式繪製）
+- `js/island.js`：首頁黏土生態島地圖（森林、草原、河流、湖、高山、向日葵田、珊瑚礁、碼頭與會動的小動物）
 - `js/common.js`：單元資料、進度、徽章、錯題罐、音效、導覽列（localStorage 開頭 `b2ch4.`）；教學影片 ID 填在 `VIDEO_ID`
 - `js/lesson.js`：單元頁（短劇、翻卡、互動圖、小練習）
 - `js/board.js`：班級排行榜（雲端 `leaderboards/b2ch4-遊戲/班級`）、遊戲清單、結束畫面、練習／挑戰模式
