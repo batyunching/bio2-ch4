@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>關係黏黏樂｜下冊第4章 生物與環境的交互作用｜黏土生態島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch4" data-prefix="b2ch4."></script>
+</head>
+<body data-page="games" data-root="../">
+<style>
+.pairbox{ display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; background:var(--paper); border-radius:24px; padding:14px; box-shadow:0 6px 0 rgba(74,52,38,.12); max-width:520px; margin:0 auto; touch-action:none; cursor:grab; user-select:none; }
+.pairbox .side{ text-align:center; font:700 1rem var(--title); }
+.pairbox .glue{ font:700 1.6rem var(--title); color:var(--rosed); }
+.pairbox .story{ flex-basis:100%; text-align:center; font-size:.95rem; color:var(--dim); }
+.jars{ display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; margin-top:16px; }
+@media (max-width:700px){ .jars{ grid-template-columns:repeat(3, 1fr); } }
+.jar{ border:none; background:none; cursor:pointer; text-align:center; font:700 .95rem var(--title); color:var(--ink); padding:4px; border-radius:20px; }
+.jar svg{ width:100%; max-width:110px; height:auto; display:block; margin:0 auto; }
+.jar .sym{ display:block; font-size:.8rem; color:var(--dim); }
+.jar.over{ background:#E4F3F7; }
+.farm{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; }
+.farm .m{ background:var(--paper); border-radius:16px; padding:10px 14px; }
+</style>
+<main class="wrap">
+  <div id="hero"></div>
+  <section class="card mt">
+    <div id="mode"></div>
+    <div class="hud mt"><span>第 <b id="qn">1</b> / <b id="qt">10</b> 對</span><span>分數 <b id="sc">0</b></span></div>
+    <div id="game" class="mt"></div>
+  </section>
+  <div id="end" hidden></div>
+</main>
+<script src="../js/clay.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = C4.$;
+  var lb = GAME.hero($('hero'), 'relation'), M = GAME.mode($('mode'), start), score = 0;
+  var REL = [
+    { k:'掠食', s:'＋／－', c:'#E8875A', t:'捕食其他生物' },
+    { k:'競爭', s:'－／－', c:'#C9A46A', t:'爭奪相同資源' },
+    { k:'片利共生', s:'＋／0', c:'#7DBE6A', t:'一方得利，一方不受影響' },
+    { k:'互利共生', s:'＋／＋', c:'#6BB5C9', t:'雙方都得到好處' },
+    { k:'寄生', s:'＋／－', c:'#E98C8C', t:'住在寄主體內或體表取得養分' }
+  ];
+  var PAIRS = [
+    { a:'旗魚', ga:'🐟', b:'沙丁魚', gb:'🐠', r:'掠食', st:'旗魚追捕沙丁魚當食物。' },
+    { a:'魚鷹', ga:'🦅', b:'魚', gb:'🐟', r:'掠食', st:'魚鷹從水面抓起魚來吃。' },
+    { a:'獵豹', ga:'🐆', b:'羚羊', gb:'🦌', r:'掠食', st:'草原上的獵豹捕食羚羊。' },
+    { a:'公跳羚', ga:'🦌', b:'公跳羚', gb:'🦌', r:'競爭', st:'兩頭公跳羚爭奪和母跳羚交配的機會（同種競爭）。' },
+    { a:'小花蔓澤蘭', ga:'🌿', b:'大樹', gb:'🌳', r:'競爭', st:'小花蔓澤蘭爬滿樹冠，和大樹搶陽光（不同種競爭）。' },
+    { a:'秋行軍蟲', ga:'🐛', b:'人類', gb:'🧑‍🌾', r:'競爭', st:'秋行軍蟲吃玉米、小麥，和人類爭奪糧食作物。' },
+    { a:'美洲綠鬣蜥', ga:'🦎', b:'臺灣原生物種', gb:'🐢', r:'競爭', st:'外來的綠鬣蜥和原生物種爭奪食物與棲地。' },
+    { a:'鳥巢蕨', ga:'🌿', b:'大樹', gb:'🌳', r:'片利共生', st:'鳥巢蕨長在大樹上得到好位置，大樹不受影響。' },
+    { a:'鮣魚', ga:'🐟', b:'海龜', gb:'🐢', r:'片利共生', st:'鮣魚吸在海龜身上搭便車、撿剩食，海龜幾乎不受影響。' },
+    { a:'寄居蟹', ga:'🦀', b:'海葵', gb:'🪸', r:'互利共生', st:'海葵保護寄居蟹，寄居蟹帶著海葵四處覓食。' },
+    { a:'槍蝦', ga:'🦐', b:'鰕虎魚', gb:'🐟', r:'互利共生', st:'槍蝦挖洞給大家住，鰕虎魚幫忙看守危險。' },
+    { a:'吸蟲', ga:'🪱', b:'蝸牛', gb:'🐌', r:'寄生', st:'吸蟲住在蝸牛體內吸取養分，蝸牛的觸角變得膨大。' },
+    { a:'菰黑穗菌', ga:'🍄', b:'菰（茭白）', gb:'🌾', r:'寄生', st:'菰黑穗菌住在菰的莖裡取得養分，莖膨大成茭白筍。' },
+    { a:'跳蚤', ga:'🐜', b:'小狗', gb:'🐕', r:'寄生', st:'小蟲在狗的體表吸血維生。' },
+    { a:'平腹小蜂', ga:'🐝', b:'椿象的卵', gb:'🥚', r:'寄生', st:'平腹小蜂把卵產在椿象卵內，幼蟲吃掉卵內的養分。' }
+  ];
+  var FARM = [
+    { t:'在水缸養蓋斑鬥魚，吃掉孑孓', ok:true },
+    { t:'放出平腹小蜂，讓牠寄生在椿象卵內', ok:true },
+    { t:'在稻田裡養鴨子，啄食雜草和害蟲', ok:true },
+    { t:'噴灑蘇力菌，讓感染的害蟲死亡', ok:true },
+    { t:'噴灑化學殺蟲劑', ok:false, w:'這是化學防治。' },
+    { t:'用捕蟲網一隻一隻抓', ok:false, w:'這是物理（人工）防治。' },
+    { t:'在果園掛黏蟲紙', ok:false, w:'這是物理防治。' }
+  ];
+  var list, idx, firstTry;
+  function add(n){ if(!M.practice()) score += n; $('sc').textContent = M.practice() ? '練習中' : score; }
+
+  function start(){
+    score = 0; add(0); $('end').hidden = true;
+    list = C4.shuffle(PAIRS).slice(0, 10); idx = 0; $('qt').textContent = list.length;
+    $('game').innerHTML = '<div id="talk"></div><div class="mt" id="pair"></div><div class="jars" id="jars"></div><div id="fb" class="mt"></div>';
+    C4.talk('talk', [{ who:'jiao', mood:'happy', t:'把上面這一對生物<b>拖進</b>正確的關係罐（也可以先點一下，再點罐子）。罐子上的符號：＋得到好處、0 不受影響、－受害。' }]);
+    $('jars').innerHTML = REL.map(function(r, i){ return '<button type="button" class="jar" data-i="' + i + '">' + CLAY.svg('jar', 110, { color:r.c, text:r.k.length > 2 ? r.k.slice(0, 2) : r.k, label:r.k + '罐' }) + r.k + '<span class="sym">' + r.s + (M.practice() ? '<br>' + r.t : '') + '</span></button>'; }).join('');
+    $('jars').querySelectorAll('.jar').forEach(function(j){ j.addEventListener('click', function(){ if(selected) drop(+j.getAttribute('data-i')); }); });
+    show();
+  }
+  var selected = false;
+  function show(){
+    var p = list[idx]; firstTry = true; selected = false;
+    $('qn').textContent = idx + 1; $('fb').innerHTML = '';
+    $('pair').innerHTML = '<div class="pairbox pop-in" id="pb" tabindex="0" role="button" aria-label="' + p.a + '和' + p.b + '，選一個關係罐"><div class="side">' + CLAY.token(p.ga, 76, '#FBE3C8') + '<br>' + p.a + '</div><span class="glue">＋</span><div class="side">' + CLAY.token(p.gb, 76, '#D9EEDB') + '<br>' + p.b + '</div><div class="story">' + p.st + '</div></div>';
+    var pb = $('pb');
+    pb.addEventListener('click', function(){ if(pb.dataset.moved === '1') return; selected = true; pb.classList.add('chip'); pb.classList.add('sel'); C4.toast('選好了，現在點一個關係罐'); });
+    dragify(pb);
+  }
+  function dragify(el){
+    var sx, sy, moving = false;
+    el.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; moving = false; el.dataset.moved = ''; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', function(e){
+      if(!el.hasPointerCapture(e.pointerId)) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if(!moving && Math.abs(dx) + Math.abs(dy) > 10){ moving = true; el.dataset.moved = '1'; el.classList.add('dragging'); }
+      if(moving){ el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.8)'; hit(e, function(j){ j.classList.add('over'); }); }
+    });
+    el.addEventListener('pointerup', function(e){
+      if(!moving) return;
+      el.classList.remove('dragging'); el.style.transform = '';
+      var target = null; hit(e, function(j){ target = j; });
+      document.querySelectorAll('.jar').forEach(function(j){ j.classList.remove('over'); });
+      if(target) drop(+target.getAttribute('data-i'));
+      e.preventDefault();
+    });
+  }
+  function hit(e, cb){
+    document.querySelectorAll('.jar').forEach(function(j){ var r = j.getBoundingClientRect(); var inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; j.classList.toggle('over', false); if(inside) cb(j); });
+  }
+  function drop(i){
+    var p = list[idx], r = REL[i], right = REL.filter(function(x){ return x.k === p.r; })[0], ok = r.k === p.r;
+    var jar = document.querySelectorAll('.jar')[i]; C4.squish(jar);
+    if(ok){
+      add(firstTry ? 10 : 4); C4.sound.play('ok');
+      C4.talk('fb', [{ who:'jiao', mood:'wow', t:'黏進去了！<b>' + p.a + '</b> 和 <b>' + p.b + '</b> 是<b>' + p.r + '</b>（' + right.s + '）。' }]);
+      selected = false; $('pair').innerHTML = '';
+      setTimeout(next, 1300);
+    } else {
+      firstTry = false; C4.sound.play('ng'); $('pb').classList.add('shake'); setTimeout(function(){ var b = $('pb'); if(b) b.classList.remove('shake'); }, 450);
+      C4.talk('fb', [{ who:'gu', mood:'think', t:'不是「' + r.k + '」喔（' + r.s + '）。想一想：' + (M.practice() ? '雙方各自是得到好處、受害，還是不受影響？提示：答案的符號是 <b>' + right.s + '</b>。' : '雙方各自是得到好處、受害，還是不受影響？再試一次！') }]);
+    }
+  }
+  function next(){ idx++; if(idx < list.length) show(); else farm(); }
+
+  /* 加碼關：農場救援隊（生物防治） */
+  function farm(){
+    var items = C4.shuffle(FARM), done = 0;
+    $('qn').textContent = '加碼'; 
+    $('game').innerHTML = '<h2>加碼關｜農場救援隊</h2><div id="ft"></div><div class="farm mt" id="farm"></div><div class="mt" id="ff"></div>';
+    C4.talk('ft', [{ who:'ya', mood:'sad', t:'農場的作物被害蟲吃光光了！下面哪些方法屬於<b>生物防治</b>？每一個都判斷看看。' }]);
+    $('farm').innerHTML = items.map(function(m, i){ return '<div class="m" data-i="' + i + '"><b>' + m.t + '</b><div class="btns mt"><button class="btn sm green" data-v="1" type="button">是生物防治</button><button class="btn sm ghost" data-v="0" type="button">不是</button></div><div class="why dim"></div></div>'; }).join('');
+    $('farm').querySelectorAll('.m').forEach(function(box){
+      box.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+        var m = items[+box.getAttribute('data-i')], ok = (b.getAttribute('data-v') === '1') === m.ok;
+        box.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+        box.querySelector('.why').innerHTML = (ok ? '✔ 答對！' : '✘ ') + (m.ok ? '利用生物間的互動關係，可以少用農藥。' : m.w);
+        box.style.background = ok ? '#DDF0D4' : '#F8DAD2'; C4.sound.play(ok ? 'ok' : 'ng'); if(ok) add(4);
+        done++; if(done === items.length) setTimeout(end, 800);
+      }); });
+    });
+  }
+  function end(){ GAME.finish({ game:'relation', score:score, el:$('end'), board:lb, practice:M.practice(), again:start, who:'jiao', msg:M.practice() ? '練習完成！' : '總分 <b>' + score + '</b> 分（滿分 128）。' }); }
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演替定格動畫｜下冊第4章 生物與環境的交互作用｜黏土生態島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch4" data-prefix="b2ch4."></script>
+</head>
+<body data-page="games" data-root="../">
+<style>
+.slots, .tray2{ display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
+@media (max-width:640px){ .slots, .tray2{ grid-template-columns:repeat(3, 1fr); } }
+.fslot{ border:3px dashed var(--line); border-radius:16px; min-height:110px; background:rgba(255,248,236,.6); display:flex; flex-direction:column; align-items:center; justify-content:center; font:700 .85rem var(--title); color:var(--dim); cursor:pointer; padding:4px; }
+.fslot svg, .fcard svg{ width:100%; height:auto; display:block; border-radius:12px; }
+.fcard{ border:none; background:var(--paper); border-radius:16px; padding:6px; cursor:pointer; box-shadow:0 4px 0 rgba(74,52,38,.14); font:700 .8rem var(--title); color:var(--ink); }
+.fcard.used{ visibility:hidden; }
+.viewer{ max-width:520px; margin:0 auto; background:#3E2C22; border-radius:24px; padding:14px; color:#fff; text-align:center; }
+.viewer svg{ width:100%; height:auto; border-radius:14px; display:block; }
+</style>
+<main class="wrap">
+  <div id="hero"></div>
+  <section class="card mt">
+    <div id="mode"></div>
+    <div class="hud mt"><span>分數 <b id="sc">100</b></span><span>檢查次數 <b id="ck">0</b></span></div>
+    <div id="game" class="mt"></div>
+  </section>
+  <div id="end" hidden></div>
+</main>
+<script src="../js/clay.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = C4.$;
+  var lb = GAME.hero($('hero'), 'succession'), M = GAME.mode($('mode'), start);
+  function tree(x, y, s, c){ return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-4" y="-6" width="8" height="26" rx="3" fill="#8C5A3C"/><path d="M0 -60 L24 -6 H-24Z" fill="' + (c || '#4F9A45') + '"/><path d="M0 -44 L28 4 H-28Z" fill="' + (c || '#5DAA52') + '"/></g>'; }
+  function grass(x, y){ return '<path d="M' + x + ' ' + y + ' q-3 -14 -8 -18 M' + x + ' ' + y + ' q0 -16 2 -22 M' + x + ' ' + y + ' q4 -12 9 -16" stroke="#7DBE6A" stroke-width="3.5" fill="none" stroke-linecap="round"/>'; }
+  function shrub(x, y, s){ return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')"><ellipse cx="0" cy="-12" rx="22" ry="16" fill="#6FAF55"/><ellipse cx="-12" cy="-6" rx="12" ry="10" fill="#7DBE6A"/><ellipse cx="13" cy="-5" rx="12" ry="10" fill="#5DAA52"/></g>'; }
+  function flame(x, y){ return '<path d="M' + x + ' ' + y + ' c-14 -10 -6 -28 0 -40 c4 12 16 16 10 30 c6 -4 8 -10 8 -14 c8 14 0 28 -18 24Z" fill="#F7B547"/><path d="M' + (x + 2) + ' ' + (y - 2) + ' c-6 -6 -2 -14 2 -20 c2 8 8 10 4 18Z" fill="#E8875A"/>'; }
+  function scene(sky, ground, inner, cap){ return '<svg viewBox="0 0 200 130" role="img" aria-label="' + cap + '"><defs><filter id="sw"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></defs><rect width="200" height="130" fill="' + sky + '"/><g filter="url(#sw)"><path d="M0 96 Q100 84 200 96 V130 H0Z" fill="' + ground + '"/>' + inner + '</g></svg>'; }
+  var stumps = '<rect x="40" y="84" width="10" height="14" fill="#3E2C22"/><rect x="100" y="80" width="10" height="16" fill="#3E2C22"/><rect x="152" y="86" width="9" height="12" fill="#3E2C22"/>';
+  var FR = [
+    { k:'茂密的森林', s:scene('#CFEAF2', '#7A5A3A', tree(40, 92, 1) + tree(78, 96, 1.2) + tree(118, 90, 1.05) + tree(160, 96, 1.15), '茂密的森林') },
+    { k:'發生森林大火', s:scene('#F3C9A8', '#5A3E2A', tree(40, 92, 1, '#6B5A3A') + tree(78, 96, 1.2, '#6B5A3A') + tree(118, 90, 1.05, '#6B5A3A') + tree(160, 96, 1.15, '#6B5A3A') + flame(56, 96) + flame(100, 94) + flame(140, 98) + '<ellipse cx="100" cy="30" rx="60" ry="16" fill="#8A7E76" opacity=".6"/>', '森林大火') },
+    { k:'大火後，先長出草本植物', s:scene('#D8EEF3', '#6B4E36', stumps + grass(24, 104) + grass(64, 102) + grass(84, 108) + grass(130, 104) + grass(176, 106) + grass(150, 110), '大火後地面長出草本植物') },
+    { k:'灌木出現，逐漸取代草本', s:scene('#D8EEF3', '#7A5A3A', stumps + grass(20, 106) + shrub(60, 104) + shrub(120, 102, 1.2) + shrub(172, 106, .9) + grass(92, 108), '灌木出現') },
+    { k:'樹木長大，恢復成森林', s:scene('#CFEAF2', '#7A5A3A', shrub(20, 106, .8) + tree(52, 100, .75) + tree(96, 96, .95) + tree(140, 98, .85) + shrub(176, 106, .9), '恢復成森林') }
+  ];
+  var slots, checks, score;
+  function start(){
+    slots = [null, null, null, null, null]; checks = 0; score = 100; $('end').hidden = true;
+    $('sc').textContent = M.practice() ? '練習中' : score; $('ck').textContent = 0;
+    $('game').innerHTML = '<div id="t"></div><h3 class="mt">🎞 底片（第 1 格 → 第 5 格）</h3><div class="slots" id="slots"></div><h3 class="mt">🧺 散落的畫格（點一下放進底片，點底片可以拿回來）</h3><div class="tray2" id="tray"></div><div class="btns mt" style="justify-content:center"><button class="btn green" id="chk" type="button">🎬 檢查並播放</button></div><div id="fb" class="mt"></div>';
+    C4.talk('t', [{ who:'ya', mood:'sad', t:'糟糕，演替動畫的底片散掉了！請把森林大火前後的畫格排回正確順序。' + (M.practice() ? '提示：大火後地面通常先長<b>草本植物</b>，接著是<b>灌木</b>，最後才是<b>森林</b>。' : '') }]);
+    var order = C4.shuffle([0, 1, 2, 3, 4]);
+    $('tray').innerHTML = order.map(function(i){ return '<button type="button" class="fcard" data-i="' + i + '">' + FR[i].s + FR[i].k + '</button>'; }).join('');
+    $('tray').querySelectorAll('.fcard').forEach(function(b){ b.addEventListener('click', function(){ var e = slots.indexOf(null); if(e < 0) return; slots[e] = +b.getAttribute('data-i'); b.classList.add('used'); C4.sound.play('pop'); paint(); }); });
+    $('chk').addEventListener('click', check);
+    paint();
+  }
+  function paint(){
+    $('slots').innerHTML = slots.map(function(v, k){ return '<div class="fslot" data-k="' + k + '" role="button" tabindex="0">' + (v == null ? '第 ' + (k + 1) + ' 格' : FR[v].s + '<span>' + FR[v].k + '</span>') + '</div>'; }).join('');
+    $('slots').querySelectorAll('.fslot').forEach(function(s){ s.addEventListener('click', function(){ var k = +s.getAttribute('data-k'), v = slots[k]; if(v == null) return; slots[k] = null; var c = $('tray').querySelector('[data-i="' + v + '"]'); if(c) c.classList.remove('used'); paint(); }); });
+  }
+  function check(){
+    if(slots.indexOf(null) >= 0){ C4.toast('5 格都放好再檢查喔'); return; }
+    checks++; $('ck').textContent = checks;
+    var ok = slots.every(function(v, k){ return v === k; });
+    if(!ok){
+      if(!M.practice()){ score = Math.max(40, score - 20); $('sc').textContent = score; }
+      var right = slots.filter(function(v, k){ return v === k; }).length;
+      C4.sound.play('ng'); C4.talk('fb', [{ who:'gu', mood:'think', t:'播放到一半卡住了！目前有 <b>' + right + '</b> 格放在正確位置。想一想：大火之後，什麼植物最先長出來？' }]);
+      return;
+    }
+    C4.sound.play('ok');
+    $('fb').innerHTML = '<div class="viewer"><div id="vw"></div><p id="vc" style="margin:.5em 0 0;font-weight:700"></p></div>';
+    var f = 0, loops = 0, timer = setInterval(function(){
+      $('vw').innerHTML = FR[f].s; $('vc').textContent = '第 ' + (f + 1) + ' 格：' + FR[f].k;
+      f++; if(f === FR.length){ f = 0; loops++; if(loops === 2){ clearInterval(timer); finish(); } }
+    }, 700);
+  }
+  function finish(){
+    GAME.finish({ game:'succession', score:M.practice() ? 0 : score, el:$('end'), board:lb, practice:M.practice(), pass:true, again:start, who:'ya',
+      msg:'動畫播放成功！群集的生物種類組成隨時間改變，使整個群集的外貌變化，這就是<b>演替</b>。演替需要很長的時間，結果也會受到環境（例如雨量）影響。' });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

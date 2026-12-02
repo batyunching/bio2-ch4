@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>能量疊疊樂｜下冊第4章 生物與環境的交互作用｜黏土生態島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch4" data-prefix="b2ch4."></script>
+</head>
+<body data-page="games" data-root="../">
+<style>
+.tower{ display:flex; flex-direction:column-reverse; align-items:center; gap:4px; min-height:240px; background:linear-gradient(#FFF6D9, #FBF1E0); border-radius:24px; padding:14px; }
+.blk{ border-radius:16px; padding:10px; text-align:center; font:700 1rem var(--title); color:#3a2518; box-shadow:inset 0 3px 0 rgba(255,255,255,.35), inset 0 -5px 0 rgba(0,0,0,.14), 0 4px 0 rgba(74,52,38,.15); }
+.tower .blk{ animation:popIn .4s steps(5) both; }
+.tray{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; }
+.tray .blk{ border:none; cursor:pointer; min-height:52px; font-size:.95rem; }
+.tray .blk.used{ visibility:hidden; }
+.tower.fall{ animation:shake .5s steps(6); }
+.cyc svg{ width:100%; max-width:600px; display:block; margin:0 auto; }
+.slot{ font:700 15px 'Zen Maru Gothic','Noto Sans TC',sans-serif; }
+</style>
+<main class="wrap">
+  <div id="hero"></div>
+  <section class="card mt">
+    <div id="mode"></div>
+    <div class="hud mt"><span>第 <b id="rd">1</b> / 3 關</span><span>分數 <b id="sc">0</b></span></div>
+    <div id="game" class="mt"></div>
+  </section>
+  <div id="end" hidden></div>
+</main>
+<script src="../js/clay.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = C4.$;
+  var lb = GAME.hero($('hero'), 'energy'), M = GAME.mode($('mode'), start), score = 0;
+  function add(n){ if(!M.practice()) score += n; $('sc').textContent = M.practice() ? '練習中' : score; }
+  var LV = [
+    { n:'生產者', g:'🌾', c:'#7DBE6A', w:100 },
+    { n:'初級消費者', g:'🦗', c:'#F5C95C', w:78 },
+    { n:'次級消費者', g:'🐸', c:'#E8875A', w:56 },
+    { n:'三級消費者', g:'🐍', c:'#E98C8C', w:36 }
+  ];
+  function fmt(v){ return v >= 1 ? Math.round(v).toLocaleString() : String(v); }
+  function ask(el, q, opts, right, why, pts, cb){
+    var box = document.createElement('div'); box.className = 'q mt';
+    box.innerHTML = '<div class="qt">' + q + '</div><div class="opts">' + C4.shuffle(opts).map(function(o){ return '<button type="button" class="opt">' + o + '</button>'; }).join('') + '</div><div class="ans"></div>';
+    el.appendChild(box);
+    box.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click', function(){
+      var ok = b.textContent === right;
+      box.querySelectorAll('.opt').forEach(function(x){ x.disabled = true; if(x.textContent === right) x.classList.add('ok'); });
+      if(!ok) b.classList.add('ng'); C4.sound.play(ok ? 'ok' : 'ng'); if(ok) add(pts);
+      box.querySelector('.ans').innerHTML = '<div class="explain pop-in">' + CLAY.svg(ok ? 'ya' : 'gu', 54, { mood:ok ? 'wow' : 'think' }) + '<div>' + (ok ? '<b>答對了！</b>' : '<b>正確答案：' + right + '。</b>') + why + '</div></div>';
+      setTimeout(cb, 1500);
+    }); });
+  }
+
+  /* ---------- 第 1 關：疊金字塔 ---------- */
+  function round1(){
+    $('rd').textContent = 1;
+    var step = 0, miss = 0;
+    $('game').innerHTML = '<h2>第 1 關｜疊出能量金字塔</h2><div id="t1"></div><div class="tower mt" id="tower"></div><div class="tray" id="tray"></div><div id="r1"></div>';
+    C4.talk('t1', [{ who:'ya', mood:'happy', glow:true, t:'能量最多的放最下面！從<b>最底層</b>開始，一塊一塊把黏土塊疊上去。' + (M.practice() ? '提示：能量從太陽進入生產者，再一級一級往上傳。' : '') }]);
+    $('tray').innerHTML = C4.shuffle(LV.map(function(l, i){ return i; })).map(function(i){ var l = LV[i]; return '<button type="button" class="blk" data-i="' + i + '" style="background:' + l.c + ';width:' + (l.w * 1.6) + 'px;max-width:44%">' + l.g + ' ' + l.n + '</button>'; }).join('');
+    $('tray').querySelectorAll('.blk').forEach(function(b){ b.addEventListener('click', function(){
+      var i = +b.getAttribute('data-i');
+      if(i !== step){ miss++; C4.sound.play('ng'); $('tower').classList.remove('fall'); void $('tower').offsetWidth; $('tower').classList.add('fall'); C4.toast('疊錯位置，塔晃了一下！' + (step === 0 ? '最底層要放能量最多的。' : '')); return; }
+      var l = LV[i]; b.classList.add('used'); C4.sound.play('pop');
+      $('tower').insertAdjacentHTML('beforeend', '<div class="blk" style="background:' + l.c + ';width:' + l.w + '%">' + l.g + ' ' + l.n + '</div>');
+      step++;
+      if(step === LV.length){ add(Math.max(5, 20 - miss * 5)); C4.talk('r1', [{ who:'tao', mood:'wow', t:'金字塔疊好了！越往上，能量越少。' }]); setTimeout(round2, 1500); }
+    }); });
+  }
+
+  /* ---------- 第 2 關：算能量 ---------- */
+  function round2(){
+    $('rd').textContent = 2;
+    var E = C4.shuffle([10000, 20000, 50000, 30000, 8000])[0];
+    $('game').innerHTML = '<h2>第 2 關｜每一層剩多少能量？</h2><div id="t2"></div><div id="qs"></div>';
+    C4.talk('t2', [{ who:'ya', mood:'happy', glow:true, t:'我從太陽固定了 <b>' + E.toLocaleString() + '</b> 單位的能量。每往上一級，大約只剩 ' + (M.practice() ? '<b>10%</b>（除以 10）' : '多少呢？') + '。' }]);
+    var lv = 1;
+    function one(){
+      if(lv > 3){ round3(); return; }
+      var v = E / Math.pow(10, lv), opts = [fmt(v), fmt(E / Math.pow(2, lv)), fmt(E * Math.pow(.9, lv)), fmt(E / Math.pow(100, lv))];
+      opts = opts.filter(function(o, i){ return opts.indexOf(o) === i; });
+      ask($('qs'), LV[lv].g + ' <b>' + LV[lv].n + '</b>大約能得到多少能量？', opts, fmt(v), '每往上一級約剩 10%：' + E.toLocaleString() + ' ' + '→ ' + LV.slice(1, lv + 1).map(function(_, k){ return fmt(E / Math.pow(10, k + 1)); }).join(' → ') + '。其餘大多經呼吸作用變成熱能散失。', 10, function(){ lv++; one(); });
+    }
+    one();
+  }
+
+  /* ---------- 第 3 關：碳循環拼圖 ---------- */
+  var SLOTS = [
+    { k:'光合作用', x:122, y:84, why:'生產者行光合作用，把大氣中的二氧化碳變成醣類。' },
+    { k:'食物網傳遞', x:200, y:124, why:'生產者被消費者吃掉，碳隨著養分沿食物網傳遞。' },
+    { k:'呼吸作用', x:400, y:84, why:'生物行呼吸作用分解養分，放出二氧化碳。' },
+    { k:'分解作用', x:212, y:190, why:'分解者分解生物遺體，放出二氧化碳。' },
+    { k:'燃燒', x:508, y:140, why:'煤、石油、天然氣等化石燃料燃燒後產生二氧化碳。' }
+  ];
+  function cyc(filled, cur){
+    var F = 'font-family="Zen Maru Gothic, Noto Sans TC, sans-serif" font-weight="700"';
+    function box(x, y, w, t, c){ return '<rect x="' + (x - w / 2) + '" y="' + (y - 22) + '" width="' + w + '" height="44" rx="20" fill="' + c + '" stroke="#4A3426" stroke-width="2"/><text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-size="16" fill="#4A3426" ' + F + '>' + t + '</text>'; }
+    var s = '<svg viewBox="0 0 560 300" role="img" aria-label="碳循環圖，有五個空格"><defs><marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A3426"/></marker></defs><rect width="560" height="300" rx="20" fill="#F2F7EA"/>' +
+      '<g stroke="#4A3426" stroke-width="2.4" fill="none" marker-end="url(#ca)"><path d="M200 52 Q120 70 110 116"/><path d="M150 140 H330"/><path d="M380 116 Q370 70 320 52"/><path d="M130 162 Q140 200 210 226"/><path d="M380 162 Q370 200 310 226"/><path d="M260 202 Q270 120 262 66"/><path d="M480 238 Q540 120 346 34"/><path d="M326 244 Q360 258 392 258"/></g>' +
+      box(260, 40, 170, '大氣中的二氧化碳', '#D3EAF0') + box(100, 140, 110, '生產者', '#B7E38F') + box(390, 140, 110, '消費者', '#F5C95C') + box(260, 236, 130, '生物遺體', '#E9C9A0') + box(450, 260, 110, '化石燃料', '#C9A46A');
+    SLOTS.forEach(function(sl, i){
+      var t = filled[i] ? sl.k : '？' + (i + 1), w = filled[i] ? 88 : 46, on = i === cur;
+      s += '<g class="slot"><rect x="' + (sl.x - w / 2) + '" y="' + (sl.y - 14) + '" width="' + w + '" height="26" rx="13" fill="' + (filled[i] ? '#FFF3D6' : on ? '#E8875A' : '#fff') + '" stroke="#8A4A2A" stroke-width="2"' + (on ? ' stroke-dasharray="4 3"' : '') + '/><text x="' + sl.x + '" y="' + (sl.y + 5) + '" text-anchor="middle" font-size="13" fill="' + (on && !filled[i] ? '#fff' : '#8A4A2A') + '" ' + F + '>' + t + '</text></g>';
+    });
+    return s + '</svg>';
+  }
+  function round3(){
+    $('rd').textContent = 3;
+    var filled = {}, cur = 0;
+    $('game').innerHTML = '<h2>第 3 關｜碳循環拼圖</h2><div id="t3"></div><div class="cyc mt" id="cyc"></div><p class="center mt" id="ask"></p><div class="tray" id="labs"></div><div id="qs"></div>';
+    C4.talk('t3', [{ who:'gu', mood:'happy', t:'碳會在大氣和生物之間繞圈圈。把橘色空格該放的作用名稱選出來。' }]);
+    var labels = C4.shuffle(SLOTS.map(function(s){ return s.k; }));
+    function paint(){
+      $('cyc').innerHTML = cyc(filled, cur);
+      $('ask').innerHTML = cur < SLOTS.length ? '空格 <b>？' + (cur + 1) + '</b> 是哪一個作用？' : '';
+      $('labs').innerHTML = labels.map(function(l){ return '<button type="button" class="btn sm ' + (Object.keys(filled).some(function(k){ return SLOTS[k].k === l; }) ? 'ghost" disabled' : 'yellow"') + '>' + l + '</button>'; }).join('');
+      $('labs').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+        var ok = b.textContent === SLOTS[cur].k;
+        if(!ok){ C4.sound.play('ng'); b.classList.add('shake'); C4.toast(M.practice() ? '提示：' + SLOTS[cur].why : '不是這個喔，再想想箭頭從哪裡指到哪裡。'); setTimeout(function(){ b.classList.remove('shake'); }, 450); SLOTS[cur].miss = 1; return; }
+        add(SLOTS[cur].miss ? 4 : 10); C4.sound.play('ok'); C4.toast('✔ ' + SLOTS[cur].why);
+        filled[cur] = 1; cur++; paint();
+        if(cur === SLOTS.length) bonus();
+      }); });
+    }
+    SLOTS.forEach(function(s){ s.miss = 0; });
+    paint();
+  }
+  function bonus(){
+    var qs = $('qs');
+    ask(qs, '加碼題：能量金字塔中，哪一層生物的細胞裡有葉綠體？', ['最底層的生產者','最上層的消費者','中間的初級消費者','每一層都有'], '最底層的生產者', '生產者行光合作用，細胞內有葉綠體。', 10, function(){
+      ask(qs, '加碼題：能量和碳，哪一個會在生態系中「循環」？', ['碳會循環，能量不會','能量會循環，碳不會','兩個都會循環','兩個都不會循環'], '碳會循環，能量不會', '能量沿食物鏈單向流動，最後變成熱能散失；碳等物質則能在生物與環境之間循環。', 10, end);
+    });
+  }
+  function end(){ GAME.finish({ game:'energy', score:score, el:$('end'), board:lb, practice:M.practice(), again:start, who:'ya', msg:M.practice() ? '練習完成！' : '總分 <b>' + score + '</b> 分（滿分 120）。' }); }
+  function start(){ score = 0; add(0); $('end').hidden = true; round1(); }
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下冊第4章 生物與環境的交互作用｜黏土生態島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch4" data-prefix="b2ch4."></script>
+</head>
+<body data-page="home" data-root="./">
+<main class="wrap">
+  <div class="cover mt">
+    <div class="card">
+      <div class="sub">CLAY ECO ISLAND ・ 下冊 CHAPTER 4</div>
+      <h1 style="margin:.15em 0 .1em">生物與環境的交互作用</h1>
+      <p class="dim" style="margin:0">歡迎來到用黏土捏出來的「黏土生態島」！</p>
+      <div class="cast" id="cast"></div>
+      <div id="story"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:.3em">🎬 怎麼使用這個網站</h3>
+      <div class="video-box" id="videoBox"></div>
+      <h3 class="mt" style="margin-bottom:0">🎒 我的探險包</h3>
+      <div class="bag">
+        <div class="it"><b id="bagStep">0</b>完成步驟 / <span id="bagStepN">20</span></div>
+        <div class="it"><b id="bagBadge">0</b>徽章 / <span id="bagBadgeN">13</span></div>
+        <div class="it"><b id="bagJar">0</b>錯題罐</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="mt2">🗺 黏土生態島地圖　<span class="dim" style="font:500 .9rem var(--read)">五個島區都可以直接點進去，順序自己決定！</span></h2>
+  <div class="map" id="map"></div>
+  <p class="tip">數字＝已完成步驟 / 4（小短劇、重點卡、小練習、遊戲）。綠色名牌＝這個島區全部完成。</p>
+
+  <div class="grid2 mt2">
+    <div class="card">
+      <h3>🧭 建議路線（依課本順序，可以不照著走）</h3>
+      <ul class="route" id="route"></ul>
+      <div class="btns mt"><a class="btn blue" href="games/index.html">🎮 黏土遊樂場</a><a class="btn" href="quiz.html">🏆 闖關總複習</a><a class="btn ghost" href="mistakes.html">🫙 錯題罐</a></div>
+      <p class="tip mt">老師請到 <a href="teacher.html">👩‍🏫 老師進度室</a> 查看全班進度。</p>
+    </div>
+    <div class="card">
+      <h3>🏅 黏土徽章牆</h3>
+      <div class="medals" id="medals"></div>
+    </div>
+  </div>
+</main>
+<script src="js/clay.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = C4.$, U = C4.UNITS;
+  $('cast').innerHTML = [['tao','陶陶・嚮導'],['ya','芽芽・生產者'],['jiao','嚼嚼・消費者'],['gu','菇婆・分解者']].map(function(c, i){
+    return '<div class="c"><span class="stop" style="animation-delay:' + (i * .15) + 's">' + CLAY.svg(c[0], 92, { mood:'happy' }) + '</span>' + c[1] + '</div>'; }).join('');
+  C4.talk('story', [
+    { who:'tao', mood:'wow', t:'我是嚮導陶陶！這座島上住著生產者芽芽、消費者嚼嚼和分解者菇婆。' },
+    { who:'gu', mood:'happy', t:'島上每一種生物都和別的生物、和環境互相影響。跟著陶陶一區一區去探險吧！' }
+  ]);
+  $('videoBox').innerHTML = C4.VIDEO_ID ? '<iframe src="https://www.youtube-nocookie.com/embed/' + C4.VIDEO_ID + '?rel=0" title="黏土生態島使用說明" allowfullscreen></iframe>' :
+    '<div>' + CLAY.svg('tao', 70, { mood:'think' }) + '<br>教學影片準備中～<br>先點地圖上的島區開始探險吧！</div>';
+
+  var t = C4.progress.total();
+  $('bagStep').textContent = t.done; $('bagStepN').textContent = t.total;
+  $('bagBadge').textContent = C4.badges.list().length; $('bagBadgeN').textContent = C4.BADGE_LIST.length;
+  $('bagJar').textContent = C4.wrongJar.list().length;
+
+  /* 地圖：黏土捏的海島 */
+  var POS = { '4-1':[20, 34], '4-2':[78, 70], '4-3':[44, 28], '4-4':[72, 24], '4-5':[30, 74] };
+  var PIN = { '4-1':'🦢', '4-2':'🦀', '4-3':'🦅', '4-4':'☀️', '4-5':'🧳' };
+  var bg = '<svg class="mapbg" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="mw"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>' +
+    '<g filter="url(#mw)"><path d="M14 46 C10 22 40 8 76 10 C112 8 150 18 148 46 C150 70 132 92 92 92 C58 94 18 88 14 46Z" fill="#E9D7A8"/><path d="M20 46 C18 26 44 14 76 16 C110 14 142 24 140 46 C142 66 126 86 92 86 C60 88 24 82 20 46Z" fill="#9CCB76"/>' +
+    '<path d="M40 22 C52 14 70 18 74 30 C70 40 50 42 40 34Z" fill="#6FAF55"/><path d="M98 30 C112 22 128 30 124 40 C116 48 102 44 98 30Z" fill="#E8C873"/><ellipse cx="38" cy="70" rx="16" ry="8" fill="#7FC3D3"/><path d="M110 62 C126 58 138 66 134 78 C124 84 108 80 110 62Z" fill="#F2B7A8"/></g>' +
+    '<g fill="none" stroke="#8C6239" stroke-width=".7" stroke-dasharray="2 2" opacity=".6"><path d="M32 34 Q44 24 66 28 Q90 18 112 24 Q140 50 124 70 Q90 92 48 74"/></g></svg>';
+  $('map').innerHTML = bg + Object.keys(U).map(function(k){
+    var u = U[k], p = C4.progress.unit(k), all = p.done === p.total;
+    return '<a class="spot' + (all ? ' done' : '') + '" href="' + u.page + '" style="left:' + POS[k][0] + '%;top:' + POS[k][1] + '%"><span class="pin bob" style="animation-delay:' + u.n * .2 + 's">' + CLAY.token(PIN[k], 96, u.hex) + '</span><span class="lab">' + k + ' ' + u.place + '</span><span class="prog">' + p.done + ' / ' + p.total + '</span></a>';
+  }).join('');
+  $('route').innerHTML = Object.keys(U).map(function(k){ var u = U[k], p = C4.progress.unit(k); return '<li><a href="' + u.page + '"><span class="num" style="background:' + u.hex + '">' + k + '</span><span><b>' + u.place + '</b><br><span class="dim" style="font-size:.85rem">' + u.name + '｜課本 ' + u.pages + '</span></span><span style="margin-left:auto" class="dim">' + p.done + '/' + p.total + '</span></a></li>'; }).join('');
+  $('medals').innerHTML = C4.BADGE_LIST.map(function(b){ var has = C4.badges.has(b.id); return '<div class="md' + (has ? '' : ' off') + '" title="' + b.how + '">' + CLAY.svg('medal', 64, { color:b.color, text:b.text }) + b.name + '<br><span style="font-size:.66rem">' + (has ? '已得到' : b.how) + '</span></div>'; }).join('');
+})();
+</script>
+</body>
+</html>

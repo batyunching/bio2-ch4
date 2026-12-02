@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陶陶的捉放大作戰｜下冊第4章 生物與環境的交互作用｜黏土生態島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch4" data-prefix="b2ch4."></script>
+</head>
+<body data-page="games" data-root="../">
+<style>
+.pond{ position:relative; height:300px; border-radius:40% 46% 42% 48% / 50% 44% 52% 46%; background:radial-gradient(circle at 40% 35%, #BFE6EE, #6BB5C9 70%, #4E9DB4); box-shadow:inset 0 -12px 0 rgba(0,0,0,.08), 0 6px 0 rgba(74,52,38,.15); overflow:hidden; }
+.fish{ position:absolute; font-size:22px; line-height:1; transition:left .9s steps(6), top .9s steps(6), opacity .4s; filter:drop-shadow(0 2px 0 rgba(0,0,0,.15)); }
+.fish.mk::after{ content:''; position:absolute; right:-3px; top:-3px; width:11px; height:11px; border-radius:50%; background:#E8875A; border:2px solid #fff; }
+.fish.caught{ opacity:.15; }
+.net{ position:absolute; border:4px dashed #fff; border-radius:50%; pointer-events:none; }
+.field{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; background:#9CCB76; border-radius:24px; padding:10px; box-shadow:inset 0 -8px 0 rgba(0,0,0,.08); }
+.cell{ position:relative; min-height:86px; border-radius:16px; background:#B7DD95; border:none; cursor:pointer; font:inherit; display:flex; flex-wrap:wrap; gap:2px; align-content:center; justify-content:center; padding:6px; }
+.cell .lid{ position:absolute; inset:0; border-radius:16px; background:#C9A46A; display:flex; align-items:center; justify-content:center; font:700 .9rem var(--title); color:#fff; box-shadow:inset 0 3px 0 rgba(255,255,255,.3), inset 0 -5px 0 rgba(0,0,0,.15); transition:transform .3s steps(4); }
+.cell.open .lid{ transform:translateY(-110%) rotate(-8deg); opacity:0; }
+.cell.peek .lid{ opacity:.25; }
+.cell .cnt{ position:absolute; bottom:4px; right:8px; font:700 .9rem var(--title); background:#fff; border-radius:999px; padding:0 8px; }
+.calc{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+.calc input{ font:700 1.2rem var(--title); width:140px; min-height:48px; border-radius:14px; border:3px solid var(--line); padding:4px 12px; background:#fff; color:var(--ink); }
+.scen{ display:grid; gap:10px; }
+.scen .row{ background:var(--paper); border-radius:16px; padding:10px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.scen .row b{ flex:1; min-width:200px; }
+.formula{ background:#FFF3D6; border-radius:14px; padding:8px 14px; font-size:.95rem; }
+</style>
+<main class="wrap">
+  <div id="hero"></div>
+  <section class="card mt">
+    <div id="mode"></div>
+    <div class="hud mt"><span>第 <b id="rd">1</b> / 3 關</span><span>分數 <b id="sc">0</b></span></div>
+    <div id="game" class="mt"></div>
+  </section>
+  <div id="end" hidden></div>
+</main>
+<script src="../js/clay.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = C4.$, rnd = function(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); };
+  var lb = GAME.hero($('hero'), 'capture'), M = GAME.mode($('mode'), start), score = 0;
+  function add(n){ if(!M.practice()){ score += n; } $('sc').textContent = M.practice() ? '練習中' : score; }
+  function talk(el, who, mood, t){ C4.talk(el, [{ who:who, mood:mood, t:t }]); }
+
+  /* ---------- 第 1 關：捉放法 ---------- */
+  function round1(){
+    $('rd').textContent = 1;
+    var N = rnd(80, 140), M1 = rnd(20, 30), M2 = rnd(25, 35), fish = [], k = 0;
+    var g = $('game');
+    g.innerHTML = '<h2>第 1 關｜池塘捉放法</h2><div id="t1"></div><div class="pond mt" id="pond"></div>' +
+      '<div class="btns mt" id="b1"><button class="btn blue" id="net1" type="button">🥅 第一網：捕捉並做記號</button></div><div id="c1"></div>';
+    talk($('t1'), 'tao', 'wow', '池塘裡的黏土小魚游來游去，沒辦法一隻一隻數。我們用<b>捉放法</b>來估算吧！');
+    var pond = $('pond');
+    for(var i = 0; i < N; i++){ var f = document.createElement('span'); f.className = 'fish'; f.textContent = '🐟'; pond.appendChild(f); fish.push({ el:f, mk:false }); }
+    function swim(){ fish.forEach(function(f){ f.el.style.left = rnd(4, 92) + '%'; f.el.style.top = rnd(6, 86) + '%'; f.el.style.transform = Math.random() < .5 ? 'scaleX(-1)' : ''; }); }
+    swim();
+    var timer = setInterval(function(){ fish.forEach(function(f){ if(Math.random() < .3){ f.el.style.left = rnd(4, 92) + '%'; f.el.style.top = rnd(6, 86) + '%'; } }); }, 1200);
+    $('net1').addEventListener('click', function(){
+      C4.squish(this);
+      C4.shuffle(fish).slice(0, M1).forEach(function(f){ f.mk = true; f.el.classList.add('mk'); f.el.classList.add('caught'); });
+      setTimeout(function(){ fish.forEach(function(f){ f.el.classList.remove('caught'); }); swim(); }, 900);
+      $('b1').innerHTML = '<button class="btn" id="net2" type="button">🥅 第二網：再捕捉一次</button>';
+      $('c1').innerHTML = '<p class="mt">第一網捉到 <b>' + M1 + '</b> 條，每條都蓋上橘色指紋記號，然後放回池塘，讓牠們游散、混勻。</p>';
+      $('net2').addEventListener('click', function(){
+        C4.squish(this);
+        var catch2; do{ catch2 = C4.shuffle(fish).slice(0, M2); k = catch2.filter(function(f){ return f.mk; }).length; } while(k < 2);
+        fish.forEach(function(f){ f.el.classList.add('caught'); }); catch2.forEach(function(f){ f.el.classList.remove('caught'); });
+        var est = Math.round(M1 * M2 / k);
+        $('b1').innerHTML = '';
+        $('c1').innerHTML = '<p class="mt">第二網捉到 <b>' + M2 + '</b> 條，其中有記號的有 <b>' + k + '</b> 條（亮著的就是第二網捉到的魚）。</p>' +
+          (M.practice() ? '<div class="formula">🧸 提示：<b>第一網做記號的數量 ÷ 池塘總數 ＝ 第二網中有記號的數量 ÷ 第二網總數</b><br>所以 池塘總數 ＝ ' + M1 + ' × ' + M2 + ' ÷ ' + k + '</div>' : '') +
+          '<div class="calc"><label>我估算池塘裡大約有 <input type="number" inputmode="numeric" id="ans1"> 條魚</label><button class="btn green" id="ok1" type="button">✔ 確定</button></div><div id="r1" class="mt"></div>';
+        $('ok1').addEventListener('click', function(){
+          var v = parseInt($('ans1').value, 10); if(isNaN(v)){ C4.toast('先輸入一個數字喔'); return; }
+          this.disabled = true; clearInterval(timer); fish.forEach(function(f){ f.el.classList.remove('caught'); });
+          var ok = Math.abs(v - est) <= Math.max(2, est * .03), err = Math.round(Math.abs(est - N) / N * 100);
+          if(ok) add(50); C4.sound.play(ok ? 'ok' : 'ng');
+          talk($('r1'), ok ? 'tao' : 'gu', ok ? 'wow' : 'think', (ok ? '答對了！' : '差一點～') + '用捉放法算出來是 ' + M1 + ' × ' + M2 + ' ÷ ' + k + ' ≈ <b>' + est + '</b> 條。<br>其實池塘裡真正有 <b>' + N + '</b> 條，估算誤差約 ' + err + '%。估算值是「近似值」，記號要牢、魚要混勻，估得才會準。' +
+            '<div class="btns mt"><button class="btn" id="go2" type="button">下一關 ▶</button></div>');
+          $('go2').addEventListener('click', round2);
+        });
+      });
+    });
+  }
+
+  /* ---------- 第 2 關：樣區法 ---------- */
+  function round2(){
+    $('rd').textContent = 2;
+    var counts = []; for(var i = 0; i < 12; i++) counts.push(rnd(2, 9));
+    var total = counts.reduce(function(a, b){ return a + b; }, 0), picked = [];
+    var g = $('game');
+    g.innerHTML = '<h2>第 2 關｜草地樣區法</h2><div id="t2"></div><div class="field mt" id="field"></div><div id="c2"></div>';
+    talk($('t2'), 'ya', 'happy', '草地上的黏土小花不會移動，但數量很多。草地已經分成 <b>12 個等大的樣區</b>，請你<b>隨機掀開 4 個</b>蓋子數一數。');
+    $('field').innerHTML = counts.map(function(n, i){ var s = ''; for(var j = 0; j < n; j++) s += '<span style="font-size:20px">🌼</span>'; return '<button type="button" class="cell" data-i="' + i + '">' + s + '<span class="lid">樣區 ' + (i + 1) + '</span></button>'; }).join('');
+    $('field').querySelectorAll('.cell').forEach(function(c){ c.addEventListener('click', function(){
+      if(picked.length >= 4 || c.classList.contains('open')) return;
+      var i = +c.getAttribute('data-i'); picked.push(i); c.classList.add('open'); c.insertAdjacentHTML('beforeend', '<span class="cnt">' + counts[i] + '</span>'); C4.sound.play('pop');
+      if(picked.length === 4) ask();
+    }); });
+    function ask(){
+      var sum = picked.reduce(function(a, i){ return a + counts[i]; }, 0), est = Math.round(sum / 4 * 12);
+      $('c2').innerHTML = '<p class="mt">4 個樣區共有 <b>' + sum + '</b> 朵小花：' + picked.map(function(i){ return counts[i]; }).join('、') + '。</p>' +
+        (M.practice() ? '<div class="formula">🧸 提示：<b>草地總數 ＝ 選取樣區的平均數 × 樣區總數</b><br>＝ (' + sum + ' ÷ 4) × 12</div>' : '') +
+        '<div class="calc"><label>整片草地大約有 <input type="number" inputmode="numeric" id="ans2"> 朵小花</label><button class="btn green" id="ok2" type="button">✔ 確定</button></div><div id="r2" class="mt"></div>';
+      $('ok2').addEventListener('click', function(){
+        var v = parseInt($('ans2').value, 10); if(isNaN(v)){ C4.toast('先輸入一個數字喔'); return; }
+        this.disabled = true;
+        var ok = Math.abs(v - est) <= 1; if(ok) add(40); C4.sound.play(ok ? 'ok' : 'ng');
+        $('field').querySelectorAll('.cell').forEach(function(c){ if(!c.classList.contains('open')){ c.classList.add('peek'); c.insertAdjacentHTML('beforeend', '<span class="cnt">' + counts[+c.getAttribute('data-i')] + '</span>'); } });
+        talk($('r2'), ok ? 'ya' : 'gu', ok ? 'wow' : 'think', (ok ? '算得好！' : '再看一次算法：') + '(' + sum + ' ÷ 4) × 12 ≈ <b>' + est + '</b> 朵。<br>全部掀開來數，真正有 <b>' + total + '</b> 朵。選的樣區越多、越隨機，估算就越接近真實數量。' +
+          '<div class="btns mt"><button class="btn" id="go3" type="button">下一關 ▶</button></div>');
+        $('go3').addEventListener('click', round3);
+      });
+    }
+  }
+
+  /* ---------- 第 3 關：選對調查方法 ---------- */
+  var SC = [
+    { t:'臺灣本島上的斯氏紫斑蝶', a:'捉放法', w:'數量多、會到處飛。' },
+    { t:'阿里山山區的山櫻花', a:'樣區法', w:'數量多、不會移動。' },
+    { t:'校園生態池中的 5 隻斑龜', a:'直接計數', w:'數量很少，直接數最準。' },
+    { t:'客廳地板上入侵的螞蟻（可以拍照放大）', a:'樣區法', w:'拍一塊磁磚當樣區，乘上磁磚數。' },
+    { t:'河口灘地上的 2 隻黑面琵鷺', a:'直接計數', w:'數量很少，一眼就能數完。' },
+    { t:'溪流中洄游的大量鮭魚', a:'捉放法', w:'數量多、會游動。' },
+    { t:'操場草地上的蒲公英', a:'樣區法', w:'數量多、不會移動。' },
+    { t:'湖裡數百條的鯉魚', a:'捉放法', w:'數量多、會游動，可以捕捉做記號。' }
+  ];
+  function round3(){
+    $('rd').textContent = 3;
+    var list = C4.shuffle(SC).slice(0, 6), done = 0, right = 0;
+    $('game').innerHTML = '<h2>第 3 關｜選對調查方法</h2><div id="t3"></div><div class="scen mt" id="scen"></div><div id="r3" class="mt"></div>';
+    talk($('t3'), 'gu', 'happy', '最後考考你：下面這些生物，用哪一種方法調查最適合？');
+    $('scen').innerHTML = list.map(function(s, i){ return '<div class="row" data-i="' + i + '"><b>' + s.t + '</b><span class="btns">' + ['捉放法','樣區法','直接計數'].map(function(m){ return '<button class="btn sm ghost" type="button" data-m="' + m + '">' + m + '</button>'; }).join('') + '</span><span class="why dim" style="flex-basis:100%"></span></div>'; }).join('');
+    $('scen').querySelectorAll('.row').forEach(function(r){
+      r.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+        var s = list[+r.getAttribute('data-i')], ok = b.getAttribute('data-m') === s.a;
+        r.querySelectorAll('button').forEach(function(x){ x.disabled = true; if(x.getAttribute('data-m') === s.a){ x.className = 'btn sm green'; } });
+        if(!ok){ b.className = 'btn sm rose'; r.classList.add('shake'); }
+        r.querySelector('.why').innerHTML = (ok ? '✔ ' : '✘ 答案是' + s.a + '：') + s.w;
+        C4.sound.play(ok ? 'ok' : 'ng'); if(ok){ right++; add(5); } done++;
+        if(done === list.length) setTimeout(end, 700);
+      }); });
+    });
+    function end(){
+      GAME.finish({ game:'capture', score:score, el:$('end'), board:lb, practice:M.practice(), again:start, who:'tao',
+        msg:M.practice() ? '練習完成！' : '捉放法、樣區法和調查方法都挑戰完了，總分 <b>' + score + '</b> 分（滿分 120）。' });
+    }
+  }
+
+  function start(){ score = 0; $('sc').textContent = M.practice() ? '練習中' : 0; $('end').hidden = true; round1(); }
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生態系旅行社｜下冊第4章 生物與環境的交互作用｜黏土生態島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch4" data-prefix="b2ch4."></script>
+</head>
+<body data-page="games" data-root="../">
+<style>
+.diary{ background:#FFFDF6; border-radius:20px; padding:16px 18px; box-shadow:0 5px 0 rgba(74,52,38,.12); background-image:repeating-linear-gradient(transparent 0 33px, #EADBC2 33px 35px); }
+.diary h3{ margin:0 0 6px; }
+.clue{ display:flex; gap:8px; align-items:flex-start; padding:4px 0; }
+.clue .no{ flex:0 0 28px; height:28px; border-radius:50%; background:var(--lake); color:#fff; font:700 .85rem var(--title); display:flex; align-items:center; justify-content:center; }
+.clue.hid{ color:var(--dim); }
+.stickers{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin-top:14px; }
+.stk{ border:none; cursor:pointer; background:var(--paper); border-radius:18px; padding:8px; font:700 .95rem var(--title); color:var(--ink); box-shadow:0 4px 0 rgba(74,52,38,.14); min-height:48px; }
+.stk svg{ width:54px; height:54px; display:block; margin:0 auto 2px; }
+.stk.ok{ background:#CDEBC2; } .stk.ng{ background:#F6C9BF; }
+.stk[disabled]{ cursor:default; }
+.cust{ display:flex; gap:12px; align-items:center; }
+</style>
+<main class="wrap">
+  <div id="hero"></div>
+  <section class="card mt">
+    <div id="mode"></div>
+    <div class="hud mt"><span>第 <b id="qn">1</b> / <b id="qt">8</b> 位客人</span><span>分數 <b id="sc">0</b></span></div>
+    <div id="game" class="mt"></div>
+  </section>
+  <div id="end" hidden></div>
+</main>
+<script src="../js/clay.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = C4.$;
+  var lb = GAME.hero($('hero'), 'travel'), M = GAME.mode($('mode'), start), score = 0;
+  function add(n){ if(!M.practice()) score += n; $('sc').textContent = M.practice() ? '練習中' : score; }
+  var ECO = [
+    { k:'森林', g:'🌳', c:'#CFE8C4', clues:['空氣溫暖潮溼，到處都是綠色。','聽說這裡年雨量超過 750 毫米。','生產者以高大的樹木為主，地面長著蕈類和蘚苔。','我看到色彩鮮豔的巨嘴鳥，還有北美浣熊。'] },
+    { k:'凍原', g:'❄️', c:'#E3F1F6', clues:['我穿了三件外套還是好冷。','這裡在很高的緯度，終年覆蓋冰雪，低溫少雨。','幾乎看不到樹，生產者是地衣和蘚苔。','我看到雪兔、旅鼠，遠方還有北極熊。'] },
+    { k:'草原', g:'🦓', c:'#EEF1C2', clues:['這裡乾季和溼季分得很清楚。','年雨量大約在 250～750 毫米之間。','到處都是草本植物，視野非常遼闊。','斑馬和長頸鹿快速奔跑，獵豹在後面追。'] },
+    { k:'沙漠', g:'🌵', c:'#F6E2B3', clues:['白天熱得要命，晚上卻冷到發抖。','年雨量經常少於 250 毫米，非常乾燥。','生產者是仙人掌等耐乾旱的植物。','我看到跳鼠、蠍子，還有駱駝。'] },
+    { k:'淡水', g:'🏞️', c:'#D3EAF0', clues:['我在水邊玩，水喝起來一點都不鹹。','有的地方水流很快、含氧量高，有的地方水流慢。','生產者是藻類和水生植物。','看到臺灣白甲魚、臺灣蜆和斯文豪氏赤蛙。'] },
+    { k:'河口', g:'🦩', c:'#F3D9C8', clues:['這裡是河流和海洋交接的地方。','水的含鹽量和水溫變化很大，養分很豐富。','長著蘆葦和紅樹林植物。','泥灘上有招潮蟹、大彈塗魚，還有很多來度冬的候鳥。'] },
+    { k:'潮間帶', g:'🦀', c:'#F0E3CF', clues:['我在海邊的岩石上散步。','一天之中，這裡有時被海水淹沒、有時露出來。','岩石上黏著石蓴等固著性的藻類。','這裡的藤壺、海星和寄居蟹都不怕海浪拍打。'] },
+    { k:'淺海區', g:'🪸', c:'#BFE6EE', clues:['我搭船出海，但離陸地不算太遠。','水深不到 200 公尺，陽光很充足，底下是大陸棚。','水裡有大型的紅藻和褐藻。','潛水看到珊瑚、小丑魚和海龜。'] },
+    { k:'大洋透光層', g:'🐋', c:'#9ED3DF', clues:['船開到離岸非常遠的大海中央。','我只在海面下 200 公尺以內活動，還看得到陽光。','這裡的生產者是行光合作用的浮游藻類。','看到巨大的鬼蝠魟和翻車魚游過去。'] },
+    { k:'深海層', g:'🦑', c:'#7FB3C6', clues:['四周一片漆黑，水壓好大！','我們潛到海面下 200 公尺以下。','這裡沒有行光合作用的生產者，動物吃上面掉下來的生物碎片。','看到身上會發光的螢光魷，還有烏鯊。'] }
+  ];
+  var list, idx, shown, tries;
+  function start(){
+    score = 0; add(0); $('end').hidden = true;
+    list = C4.shuffle(ECO).slice(0, 8); idx = 0; $('qt').textContent = list.length;
+    show();
+  }
+  function show(){
+    var e = list[idx]; shown = 1; tries = 0;
+    $('qn').textContent = idx + 1;
+    var who = ['tao','ya','jiao','gu'][idx % 4];
+    $('game').innerHTML = '<div class="cust"><span class="stop">' + CLAY.svg(who, 90, { mood:'think' }) + '</span><div><b>客人：' + C4.WHO[who] + '</b><br><span class="dim">「我去了哪一個生態系呢？看看我的旅行日記！」</span></div></div>' +
+      '<div class="diary mt"><h3>📔 旅行日記</h3><div id="clues"></div><div class="btns mt"><button class="btn blue sm" id="more" type="button">🔍 再翻一條線索（分數會變少）</button></div></div>' +
+      '<p class="mt"><b>把這張生態系貼紙貼到客人的行李箱：</b>' + (M.practice() ? '<span class="dim">（提示：先看雨量和溫度判斷陸域，再看含鹽量和深度判斷水域）</span>' : '') + '</p>' +
+      '<div class="stickers" id="stk">' + ECO.map(function(x){ return '<button type="button" class="stk" data-k="' + x.k + '">' + CLAY.token(x.g, 54, x.c) + x.k + '</button>'; }).join('') + '</div><div id="fb" class="mt"></div>';
+    paintClues();
+    $('more').addEventListener('click', function(){ if(shown < 4){ shown++; paintClues(); C4.sound.play('pop'); } });
+    $('stk').querySelectorAll('.stk').forEach(function(b){ b.addEventListener('click', function(){ pick(b); }); });
+  }
+  function paintClues(){
+    var e = list[idx];
+    $('clues').innerHTML = e.clues.map(function(c, i){ return '<div class="clue' + (i < shown ? ' pop-in' : ' hid') + '"><span class="no">' + (i + 1) + '</span><span>' + (i < shown ? c : '（還沒翻開）') + '</span></div>'; }).join('');
+    $('more').disabled = shown >= 4;
+  }
+  function pick(b){
+    var e = list[idx], ok = b.getAttribute('data-k') === e.k;
+    if(ok){
+      var pts = Math.max(4, 20 - (shown - 1) * 4 - tries * 4); add(pts);
+      $('stk').querySelectorAll('.stk').forEach(function(x){ x.disabled = true; }); b.classList.add('ok'); C4.squish(b); C4.sound.play('ok');
+      shown = 4; paintClues();
+      C4.talk('fb', [{ who:'tao', mood:'wow', t:'答對了！是<b>' + e.k + '</b>。' + (M.practice() ? '' : '這位客人得到 ' + pts + ' 分。') + '<div class="btns mt"><button class="btn" id="nx" type="button">' + (idx + 1 < list.length ? '下一位客人 ▶' : '看結果 ▶') + '</button></div>' }]);
+      $('nx').addEventListener('click', function(){ idx++; if(idx < list.length){ show(); window.scrollTo({ top:$('game').offsetTop - 80, behavior:'smooth' }); } else end(); });
+    } else {
+      tries++; b.classList.add('ng'); b.disabled = true; C4.sound.play('ng');
+      if(shown < 4){ shown++; paintClues(); }
+      C4.talk('fb', [{ who:'gu', mood:'think', t:'不是「' + b.getAttribute('data-k') + '」喔！我幫你多翻一條線索，再猜猜看。' }]);
+    }
+  }
+  function end(){ GAME.finish({ game:'travel', score:score, el:$('end'), board:lb, practice:M.practice(), again:start, who:'tao', msg:M.practice() ? '練習完成！' : '8 位客人都送出門了，總分 <b>' + score + '</b> 分（滿分 160）。' }); }
+  start();
+})();
+</script>
+</body>
+</html>
