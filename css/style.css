@@ -132,10 +132,52 @@ img, svg{ max-width:100%; }
 .spot.done .lab{ background:var(--ya); color:#fff; }
 @media (max-width:640px){
   .map{ aspect-ratio:auto; padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#9ED3DF; }
-  .map svg.mapbg{ display:none; }
+  .map svg.mapbg{ position:static; grid-column:1 / -1; height:auto; aspect-ratio:16/10; border-radius:18px; }
   .spot{ position:static; transform:none; width:auto; background:rgba(255,248,236,.55); border-radius:18px; padding:8px; }
   .spot .prog{ color:var(--ink); text-shadow:none; }
 }
+/* 首頁地圖的小動畫（定格動畫風：steps） */
+.mapbg .a{ transform-box:fill-box; transform-origin:50% 100%; }
+.mapbg .i-sway{ animation:iSway 2.6s steps(3) infinite alternate; }
+.mapbg .i-hop{ animation:iHop 3.2s steps(1) infinite; }
+.mapbg .i-flap{ transform-origin:50% 50%; animation:iFlap .5s steps(1) infinite; }
+.mapbg .i-flut{ animation:iFlut 7s steps(14) infinite alternate; }
+.mapbg .i-fly{ animation:iFly 34s linear infinite; }
+.mapbg .i-soar{ transform-origin:50% 50%; animation:iSoar 9s steps(18) infinite; }
+.mapbg .i-drift{ animation:iDrift 16s ease-in-out infinite alternate; }
+.mapbg .i-wave{ animation:iWave 1.8s steps(2) infinite alternate; }
+.mapbg .i-bob{ transform-origin:50% 80%; animation:iBob 3s steps(4) infinite alternate; }
+.mapbg .i-jump{ transform-origin:50% 50%; animation:iJump 5s steps(12) infinite; opacity:0; }
+.mapbg .i-bubble{ animation:iBubble 3s steps(6) infinite; }
+.mapbg .i-blink{ transform-origin:50% 50%; animation:iBlink 1.4s steps(1) infinite; }
+.mapbg .i-spin{ transform-origin:50% 50%; animation:iSpin 30s steps(60) infinite; }
+.mapbg .i-swim{ animation:iSwim 9s steps(18) infinite alternate; }
+.mapbg .i-side{ animation:iSide 4s steps(8) infinite alternate; }
+.mapbg .i-buzz{ transform-origin:50% 50%; animation:iBuzz 1.6s steps(4) infinite; }
+.mapbg .i-paddle{ animation:iSwim 12s steps(16) infinite alternate; }
+.mapbg .i-sniff{ animation:iSniff 2.4s steps(2) infinite alternate; }
+.mapbg .i-spout{ animation:iSpout 3s steps(1) infinite; }
+@keyframes iSway{ from{ transform:rotate(-2.5deg); } to{ transform:rotate(2.5deg); } }
+@keyframes iHop{ 0%{ transform:translate(0,0); } 20%{ transform:translate(6px,-14px); } 25%{ transform:translate(12px,0); } 55%{ transform:translate(12px,0) scaleX(-1); } 75%{ transform:translate(6px,-14px) scaleX(-1); } 80%{ transform:translate(0,0) scaleX(-1); } 100%{ transform:translate(0,0); } }
+@keyframes iFlap{ 0%{ transform:scaleY(1); } 50%{ transform:scaleY(.45); } }
+@keyframes iFlut{ 0%{ transform:translate(0,0); } 25%{ transform:translate(30px,-20px); } 50%{ transform:translate(60px,6px); } 75%{ transform:translate(34px,30px); } 100%{ transform:translate(80px,-10px); } }
+@keyframes iFly{ from{ transform:translateX(-120px); } to{ transform:translateX(1760px); } }
+@keyframes iSoar{ 0%{ transform:translate(0,0) rotate(0); } 25%{ transform:translate(90px,30px) rotate(12deg); } 50%{ transform:translate(0,60px) rotate(0); } 75%{ transform:translate(-90px,30px) rotate(-12deg); } 100%{ transform:translate(0,0) rotate(0); } }
+@keyframes iDrift{ from{ transform:translateX(0); } to{ transform:translateX(90px); } }
+@keyframes iWave{ from{ transform:translateY(0); } to{ transform:translate(6px,-4px); } }
+@keyframes iBob{ from{ transform:rotate(-4deg) translateY(0); } to{ transform:rotate(4deg) translateY(-6px); } }
+@keyframes iJump{ 0%,55%{ opacity:0; transform:translate(0,0) rotate(-40deg); } 60%{ opacity:1; transform:translate(10px,-30px) rotate(-40deg); } 70%{ opacity:1; transform:translate(30px,-56px) rotate(0); } 80%{ opacity:1; transform:translate(50px,-30px) rotate(40deg); } 86%,100%{ opacity:0; transform:translate(60px,0) rotate(40deg); } }
+@keyframes iBubble{ from{ transform:translateY(0); opacity:.9; } to{ transform:translateY(-60px); opacity:0; } }
+@keyframes iFlow{ to{ stroke-dashoffset:-42; } }
+.mapbg .i-flow path{ animation:iFlow 1.6s linear infinite; }
+@keyframes iBlink{ 0%{ opacity:1; } 50%{ opacity:.2; } }
+@keyframes iSpin{ to{ transform:rotate(360deg); } }
+@keyframes iSwim{ from{ transform:translateX(0); } to{ transform:translateX(-60px); } }
+@keyframes iSide{ from{ transform:translateX(0); } to{ transform:translateX(34px); } }
+@keyframes iBuzz{ 0%{ transform:translate(0,0); } 25%{ transform:translate(12px,-8px); } 50%{ transform:translate(4px,-16px); } 75%{ transform:translate(-8px,-6px); } }
+@keyframes iSniff{ from{ transform:rotate(0); } to{ transform:rotate(4deg); } }
+@keyframes iSpout{ 0%{ opacity:0; transform:scaleY(.4); } 40%{ opacity:1; transform:scaleY(1); } 70%{ opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .mapbg .a, .mapbg .i-flow path{ animation:none !important; } .mapbg .i-jump{ opacity:0; } }
 .route{ list-style:none; padding:0; margin:0; display:grid; gap:8px; }
 .route li a{ display:flex; gap:10px; align-items:center; text-decoration:none; color:var(--ink); background:var(--bg); padding:8px 12px; border-radius:14px; }
 .route .num{ flex:0 0 34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font:700 .85rem var(--title); }
