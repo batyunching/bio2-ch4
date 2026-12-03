@@ -50,6 +50,7 @@
 </main>
 <script src="js/clay.js"></script>
 <script src="js/common.js"></script>
+<script src="js/island.js"></script>
 <script>
 (function(){
   'use strict';
@@ -71,10 +72,7 @@
   /* 地圖：黏土捏的海島 */
   var POS = { '4-1':[20, 34], '4-2':[78, 70], '4-3':[44, 28], '4-4':[72, 24], '4-5':[30, 74] };
   var PIN = { '4-1':'🦢', '4-2':'🦀', '4-3':'🦅', '4-4':'☀️', '4-5':'🧳' };
-  var bg = '<svg class="mapbg" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="mw"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>' +
-    '<g filter="url(#mw)"><path d="M14 46 C10 22 40 8 76 10 C112 8 150 18 148 46 C150 70 132 92 92 92 C58 94 18 88 14 46Z" fill="#E9D7A8"/><path d="M20 46 C18 26 44 14 76 16 C110 14 142 24 140 46 C142 66 126 86 92 86 C60 88 24 82 20 46Z" fill="#9CCB76"/>' +
-    '<path d="M40 22 C52 14 70 18 74 30 C70 40 50 42 40 34Z" fill="#6FAF55"/><path d="M98 30 C112 22 128 30 124 40 C116 48 102 44 98 30Z" fill="#E8C873"/><ellipse cx="38" cy="70" rx="16" ry="8" fill="#7FC3D3"/><path d="M110 62 C126 58 138 66 134 78 C124 84 108 80 110 62Z" fill="#F2B7A8"/></g>' +
-    '<g fill="none" stroke="#8C6239" stroke-width=".7" stroke-dasharray="2 2" opacity=".6"><path d="M32 34 Q44 24 66 28 Q90 18 112 24 Q140 50 124 70 Q90 92 48 74"/></g></svg>';
+  var bg = window.ISLAND ? ISLAND.svg() : '';
   $('map').innerHTML = bg + Object.keys(U).map(function(k){
     var u = U[k], p = C4.progress.unit(k), all = p.done === p.total;
     return '<a class="spot' + (all ? ' done' : '') + '" href="' + u.page + '" style="left:' + POS[k][0] + '%;top:' + POS[k][1] + '%"><span class="pin bob" style="animation-delay:' + u.n * .2 + 's">' + CLAY.token(PIN[k], 96, u.hex) + '</span><span class="lab">' + k + ' ' + u.place + '</span><span class="prog">' + p.done + ' / ' + p.total + '</span></a>';
